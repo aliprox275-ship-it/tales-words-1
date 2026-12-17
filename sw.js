@@ -1,5 +1,7 @@
-/* ex63: Service Worker v27 — Learn-path simplification (ali
-   2026-12-17). Same content as ex62 v26, VERSION v27 only.
+/* ex64: Service Worker v28 — المدرّس الذكي (Gemini, ali 2026-12-17).
+   Same content as ex63 v27, VERSION v28 only. /api/gemini is POST-only:
+   POST bypasses this SW (method check below) and a GET there returns 405,
+   which networkFirst never caches (res.ok only) — no cache poisoning.
    Audio cache stays tw-audio-v19 on purpose (see below): bumping it
    would delete ~250 MB of downloaded Obelisk audio.
    تطبيق القراءة — Service Worker v22 (Obelisk redesign)
@@ -23,7 +25,7 @@
      572 ميغا من الحزم القديمة) لأن النظام الجديد لا يستخدمه أبدًا —
      وتُفعّل نفسها (skipWaiting + clients.claim). */
 
-var VERSION = "v27";
+var VERSION = "v28";
 var SHELL_CACHE = "reading-shell-" + VERSION;
 /* Audio cache stays v19 on purpose: bumping it would delete ~250 MB of
    downloaded Obelisk audio and force a full re-download. */
