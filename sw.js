@@ -1,8 +1,5 @@
-/* ex62: Service Worker v26 — the star-vocabulary module is REMOVED
-   (ali: «شيل التعديل»). Built from the live pre-stars v24 base: same
-   content, VERSION v26 only. Nothing in this file injects, caches or
-   fetches any star module, and no app code reads the old star key —
-   it stays on the device, inert; user data is never deleted.
+/* ex63: Service Worker v27 — Learn-path simplification (ali
+   2026-12-17). Same content as ex62 v26, VERSION v27 only.
    Audio cache stays tw-audio-v19 on purpose (see below): bumping it
    would delete ~250 MB of downloaded Obelisk audio.
    تطبيق القراءة — Service Worker v22 (Obelisk redesign)
@@ -26,7 +23,7 @@
      572 ميغا من الحزم القديمة) لأن النظام الجديد لا يستخدمه أبدًا —
      وتُفعّل نفسها (skipWaiting + clients.claim). */
 
-var VERSION = "v26";
+var VERSION = "v27";
 var SHELL_CACHE = "reading-shell-" + VERSION;
 /* Audio cache stays v19 on purpose: bumping it would delete ~250 MB of
    downloaded Obelisk audio and force a full re-download. */
