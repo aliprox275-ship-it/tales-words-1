@@ -1,5 +1,5 @@
-/* ex64: Service Worker v28 — المدرّس الذكي (Gemini, ali 2026-12-17).
-   Same content as ex63 v27, VERSION v28 only. /api/gemini is POST-only:
+/* ex66: Service Worker v29 — Learn counts audit (ali 2026-12-17).
+   Same content as ex64 v28, VERSION v29 only. /api/gemini is POST-only:
    POST bypasses this SW (method check below) and a GET there returns 405,
    which networkFirst never caches (res.ok only) — no cache poisoning.
    Audio cache stays tw-audio-v19 on purpose (see below): bumping it
@@ -25,7 +25,7 @@
      572 ميغا من الحزم القديمة) لأن النظام الجديد لا يستخدمه أبدًا —
      وتُفعّل نفسها (skipWaiting + clients.claim). */
 
-var VERSION = "v28";
+var VERSION = "v29";
 var SHELL_CACHE = "reading-shell-" + VERSION;
 /* Audio cache stays v19 on purpose: bumping it would delete ~250 MB of
    downloaded Obelisk audio and force a full re-download. */
