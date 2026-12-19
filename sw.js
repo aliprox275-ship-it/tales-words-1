@@ -1,5 +1,5 @@
-/* ex72: Service Worker v35 — visual/text fixes (ali
-   2026-12-18). Same content as ex71 v34, VERSION v35 only; audio cache tw-audio-v19 and manifest cache
+/* ex73: Service Worker v36 — Learn controls restored (ali
+   2026-12-19). Same content as ex72 v35, VERSION v36 only; audio cache tw-audio-v19 and manifest cache
    tw-manifest-v1 untouched.
    ex69: Service Worker v32 — offline/audio fixes (ali 2026-12-18).
    Manifests live in the stable tw-manifest-v1 cache: activate
@@ -33,7 +33,7 @@
      572 ميغا من الحزم القديمة) لأن النظام الجديد لا يستخدمه أبدًا —
      وتُفعّل نفسها (skipWaiting + clients.claim). */
 
-var VERSION = "v35";
+var VERSION = "v36";
 var SHELL_CACHE = "reading-shell-" + VERSION;
 /* Audio cache stays v19 on purpose: bumping it would delete ~250 MB of
    downloaded Obelisk audio and force a full re-download. */
