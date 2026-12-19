@@ -1,5 +1,13 @@
-/* ex67: Service Worker v30 — one queue (ali 2026-12-18).
-   Same content as ex66 v29, VERSION v30 only. /api/gemini is POST-only:
+/* ex72: Service Worker v35 — visual/text fixes (ali
+   2026-12-18). Same content as ex71 v34, VERSION v35 only; audio cache tw-audio-v19 and manifest cache
+   tw-manifest-v1 untouched.
+   ex69: Service Worker v32 — offline/audio fixes (ali 2026-12-18).
+   Manifests live in the stable tw-manifest-v1 cache: activate
+   preserves it (and migrates manifests out of old shell caches
+   before deleting them), so a VERSION bump can no longer delete
+   the downloaded manifests and kill recorded audio offline.
+   ex68: Service Worker v31 — data-safety fixes (ali 2026-12-18).
+   Same content as ex67 v30, VERSION v31 only. /api/gemini is POST-only:
    POST bypasses this SW (method check below) and a GET there returns 405,
    which networkFirst never caches (res.ok only) — no cache poisoning.
    Audio cache stays tw-audio-v19 on purpose (see below): bumping it
@@ -25,11 +33,16 @@
      572 ميغا من الحزم القديمة) لأن النظام الجديد لا يستخدمه أبدًا —
      وتُفعّل نفسها (skipWaiting + clients.claim). */
 
-var VERSION = "v30";
+var VERSION = "v35";
 var SHELL_CACHE = "reading-shell-" + VERSION;
 /* Audio cache stays v19 on purpose: bumping it would delete ~250 MB of
    downloaded Obelisk audio and force a full re-download. */
 var AUDIO_CACHE = "tw-audio-v19";
+/* ex69: stable manifest cache — never versioned, never deleted on
+   activate. The page's «تحميل كل شيء» writes the manifests here and
+   the fetch handler below refreshes them here (network-first), so
+   offline recorded audio survives every shell VERSION bump. */
+var MANIFEST_CACHE = "tw-manifest-v1";
 
 var SHELL_FILES = [
   "./",
@@ -68,14 +81,33 @@ self.addEventListener("install", function (event) {
 self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.map(function (key) {
-        // v22: نحذف كل كاش قديم ما عدا كاش الهيكل الحالي وكاش الصوت الجديد.
-        // كاش الصوت القديم (reading-audio-v1) يُحذف عمدًا: النظام الجديد
-        // لا يطلب الحزم القديمة أبدًا، فيتحرر ~572 ميغا من الهاتف.
-        if (key !== SHELL_CACHE && key !== AUDIO_CACHE) {
-          return caches.delete(key);
-        }
-      }));
+      /* ex69: rescue the audio manifests from any old cache (the
+         page used to save them into reading-shell-v20) into the
+         stable manifest cache BEFORE deleting old caches, so an
+         update never strands downloaded audio without its index. */
+      var manifestUrls = ["/audio-obelisk/manifest-en.json", "/audio-obelisk/manifest-de.json"];
+      var rescue = caches.open(MANIFEST_CACHE).then(function (mc) {
+        return Promise.all(manifestUrls.map(function (u) {
+          return mc.match(u, { ignoreSearch: true }).then(function (hit) {
+            if (hit) return null;
+            return caches.match(u, { ignoreSearch: true }).then(function (old) {
+              if (old) return mc.put(u, old.clone ? old.clone() : old);
+              return null;
+            });
+          }).catch(function () { return null; });
+        }));
+      }).catch(function () { return null; });
+      return rescue.then(function () {
+        return Promise.all(keys.map(function (key) {
+          // v22: نحذف كل كاش قديم ما عدا كاش الهيكل الحالي وكاش الصوت الجديد.
+          // كاش الصوت القديم (reading-audio-v1) يُحذف عمدًا: النظام الجديد
+          // لا يطلب الحزم القديمة أبدًا، فيتحرر ~572 ميغا من الهاتف.
+          // ex69: وكاش القوائم الثابت tw-manifest-v1 لا يُحذف أبدًا.
+          if (key !== SHELL_CACHE && key !== AUDIO_CACHE && key !== MANIFEST_CACHE) {
+            return caches.delete(key);
+          }
+        }));
+      });
     }).then(function () {
       return self.clients.claim();
     })
@@ -195,7 +227,9 @@ self.addEventListener("fetch", function (event) {
      ملفات الـ manifest (JSON) تُخدَّم network-first لأنها تتحدث. */
   if (url.pathname.indexOf("/audio-obelisk/") === 0) {
     if (/\.json$/.test(url.pathname)) {
-      event.respondWith(networkFirst(request, SHELL_CACHE));
+      /* ex69: manifests refresh into the stable cache, not the
+         versioned shell cache that the next bump deletes. */
+      event.respondWith(networkFirst(request, MANIFEST_CACHE));
       return;
     }
     event.respondWith(audioResponse(request).catch(function () {
