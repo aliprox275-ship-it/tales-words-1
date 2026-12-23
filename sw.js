@@ -1,4 +1,5 @@
-/* ex82: Service Worker v45 — audit batch 1 fixes (ali
+/* ex83: Service Worker v46 — audio round (manifest network-first picks up ex83 bundles); tw-audio-v19 untouched.
+   ex82: Service Worker v45 — audit batch 1 fixes (ali
    2026-12-23). Same content as ex77 v40, VERSION v45 only; audio cache tw-audio-v19 and manifest cache
    tw-manifest-v1 untouched.
    ex69: Service Worker v32 — offline/audio fixes (ali 2026-12-18).
@@ -33,7 +34,7 @@
      572 ميغا من الحزم القديمة) لأن النظام الجديد لا يستخدمه أبدًا —
      وتُفعّل نفسها (skipWaiting + clients.claim). */
 
-var VERSION = "v45";
+var VERSION = "v46";
 var SHELL_CACHE = "reading-shell-" + VERSION;
 /* Audio cache stays v19 on purpose: bumping it would delete ~250 MB of
    downloaded Obelisk audio and force a full re-download. */

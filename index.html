@@ -3599,7 +3599,7 @@ bankQueryByLang70[bankLang]=bankQuery;bankLang=lg;bankMode="words";bankTopic="al
          أي نقص يُقال صراحة بعدده. القائمتان في كاش ثابت
          (tw-manifest-v1) لا يحذفه تحديث الـ Service Worker — قبلًا
          كانتا في reading-shell-v20 فيحذفهما أول تحديث ويموت الصوت
-         المسجل أوفلاين. كاش الصوت tw-audio-v19 كما هو. */var AUDIO_CACHE_NAME="tw-audio-v19";var SHELL_CACHE_NAME="reading-shell-v45";/* fallback = sw.js VERSION v45 */
+         المسجل أوفلاين. كاش الصوت tw-audio-v19 كما هو. */var AUDIO_CACHE_NAME="tw-audio-v19";var SHELL_CACHE_NAME="reading-shell-v46";/* fallback = sw.js VERSION v45 */
 /* ex78: shell cache name DERIVED from live sw.js VERSION — the
          hardcoded v35 put download-all files in a cache the SW
          deletes, while completeness claimed success. */function shellCacheName78(){return fetch("/sw.js",{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var VERSION = "(v\d+)"/);return m?"reading-shell-"+m[1]:SHELL_CACHE_NAME}).catch(function(){return SHELL_CACHE_NAME})}var MANIFEST_CACHE_NAME="tw-manifest-v1";/* bump-proof: sw activate preserves it */var AUDIO_FILES=null;/* ex69: derived from the manifests at download time */function audioOfflineBundles(manifests){
