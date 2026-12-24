@@ -1,4 +1,4 @@
-/* ex85: Service Worker v50 — ex87 audit fixes; tw-audio-v19 untouched.
+/* ex88: Service Worker v51 — data split, shell-only precache; tw-audio-v19 untouched.
    ex82: Service Worker v45 — audit batch 1 fixes (ali
    2026-12-23). Same content as ex77 v40, VERSION v45 only; audio cache tw-audio-v19 and manifest cache
    tw-manifest-v1 untouched.
@@ -34,7 +34,7 @@
      572 ميغا من الحزم القديمة) لأن النظام الجديد لا يستخدمه أبدًا —
      وتُفعّل نفسها (skipWaiting + clients.claim). */
 
-var VERSION = "v50";
+var VERSION = "v51";
 var SHELL_CACHE = "reading-shell-" + VERSION;
 /* Audio cache stays v19 on purpose: bumping it would delete ~250 MB of
    downloaded Obelisk audio and force a full re-download. */
@@ -45,14 +45,13 @@ var AUDIO_CACHE = "tw-audio-v19";
    offline recorded audio survives every shell VERSION bump. */
 var MANIFEST_CACHE = "tw-manifest-v1";
 
+/* ex88: precache ONLY the shell (~1.3MB). Data files (~10MB total)
+   are cached by the fetch handler as they are used, rescued from the
+   old shell cache on activate, and fully downloadable via the page's
+   «تحميل كل شيء» button. First visit no longer downloads everything. */
 var SHELL_FILES = [
   "./",
   "./index.html",
-  "./data/stories.js",
-  "./data/bank.js",
-  "./data/conv.js",
-  "./data/exams.js",
-  "./data/grammar.js",
   "./manifest.webmanifest",
   "./assets/manifest.webmanifest",
   "./assets/icons/icon-192.png",
@@ -98,7 +97,21 @@ self.addEventListener("activate", function (event) {
           }).catch(function () { return null; });
         }));
       }).catch(function () { return null; });
-      return rescue.then(function () {
+      var dataUrls = ["/data/stories.js", "/data/bank.js", "/data/conv.js",
+        "/data/exams.js", "/data/grammar.js", "/data/extra.js",
+        "/data/books.js", "/data/dict.js", "/data/exams-extra.js"];
+      var rescueData = caches.open(SHELL_CACHE).then(function (sc) {
+        return Promise.all(dataUrls.map(function (u) {
+          return sc.match(u, { ignoreSearch: true }).then(function (hit) {
+            if (hit) return null;
+            return caches.match(u, { ignoreSearch: true }).then(function (old) {
+              if (old) return sc.put(u, old.clone ? old.clone() : old);
+              return null;
+            });
+          }).catch(function () { return null; });
+        }));
+      }).catch(function () { return null; });
+      return rescue.then(function () { return rescueData; }).then(function () {
         return Promise.all(keys.map(function (key) {
           // v22: نحذف كل كاش قديم ما عدا كاش الهيكل الحالي وكاش الصوت الجديد.
           // كاش الصوت القديم (reading-audio-v1) يُحذف عمدًا: النظام الجديد
