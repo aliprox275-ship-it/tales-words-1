@@ -1,4 +1,4 @@
-/* ex85: Service Worker v48 — story prune; tw-audio-v19 untouched.
+/* ex85: Service Worker v49 — ex85 stories recorded + Oxford levels; tw-audio-v19 untouched.
    ex82: Service Worker v45 — audit batch 1 fixes (ali
    2026-12-23). Same content as ex77 v40, VERSION v45 only; audio cache tw-audio-v19 and manifest cache
    tw-manifest-v1 untouched.
@@ -34,7 +34,7 @@
      572 ميغا من الحزم القديمة) لأن النظام الجديد لا يستخدمه أبدًا —
      وتُفعّل نفسها (skipWaiting + clients.claim). */
 
-var VERSION = "v48";
+var VERSION = "v49";
 var SHELL_CACHE = "reading-shell-" + VERSION;
 /* Audio cache stays v19 on purpose: bumping it would delete ~250 MB of
    downloaded Obelisk audio and force a full re-download. */
