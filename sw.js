@@ -1,4 +1,7 @@
-/* ex107: Service Worker v70 — data split, shell-only precache; tw-audio-v19 untouched.
+/* ex108: Service Worker v71 — per-level audio packs (tw-packs-v1 preserved
+   on activate; /audio-packs/*.opus served from it with Range slicing,
+   pack JSON network-first into it; a pack miss is never auto-cached).
+   ex107: Service Worker v70 — data split, shell-only precache; tw-audio-v19 untouched.
    ex82: Service Worker v45 — audit batch 1 fixes (ali
    2026-12-23). Same content as ex77 v40, VERSION v45 only; audio cache tw-audio-v19 and manifest cache
    tw-manifest-v1 untouched.
@@ -34,7 +37,7 @@
      572 ميغا من الحزم القديمة) لأن النظام الجديد لا يستخدمه أبدًا —
      وتُفعّل نفسها (skipWaiting + clients.claim). */
 
-var VERSION = "v70";
+var VERSION = "v71";
 var SHELL_CACHE = "reading-shell-" + VERSION;
 /* Audio cache stays v19 on purpose: bumping it would delete ~250 MB of
    downloaded Obelisk audio and force a full re-download. */
@@ -44,6 +47,9 @@ var AUDIO_CACHE = "tw-audio-v19";
    the fetch handler below refreshes them here (network-first), so
    offline recorded audio survives every shell VERSION bump. */
 var MANIFEST_CACHE = "tw-manifest-v1";
+/* ex108: downloaded per-level packs — never deleted on activate,
+   deleting a level is the page\u2019s explicit per-file delete. */
+var PACK_CACHE = "tw-packs-v1";
 
 /* ex88: precache ONLY the shell (~1.3MB). Data files (~10MB total)
    are cached by the fetch handler as they are used, rescued from the
@@ -117,7 +123,7 @@ self.addEventListener("activate", function (event) {
           // كاش الصوت القديم (reading-audio-v1) يُحذف عمدًا: النظام الجديد
           // لا يطلب الحزم القديمة أبدًا، فيتحرر ~572 ميغا من الهاتف.
           // ex69: وكاش القوائم الثابت tw-manifest-v1 لا يُحذف أبدًا.
-          if (key !== SHELL_CACHE && key !== AUDIO_CACHE && key !== MANIFEST_CACHE) {
+          if (key !== SHELL_CACHE && key !== AUDIO_CACHE && key !== MANIFEST_CACHE && key !== PACK_CACHE) {
             return caches.delete(key);
           }
         }));
@@ -212,6 +218,24 @@ function serveFromBuffer(res, rangeHeader, url) {
   });
 }
 
+/* ex108: pack file — serve the downloaded copy (Range-sliced) from
+   tw-packs-v1; on a miss fetch from network WITHOUT caching, so playing
+   a word never silently downloads a level the user did not choose.
+   Offline miss -> 503 -> page falls back to bundle/TTS. */
+function packResponse(request) {
+  var url = request.url;
+  var rangeHeader = request.headers.get("Range");
+  return caches.open(PACK_CACHE).then(function (cache) {
+    return cache.match(url, { ignoreSearch: true }).then(function (hit) {
+      if (hit) return serveFromBuffer(hit, rangeHeader, url);
+      return fetch(url).then(function (res) {
+        if (!res || !res.ok) return res;
+        return serveFromBuffer(res, rangeHeader, url);
+      });
+    });
+  });
+}
+
 function audioResponse(request) {
   var url = request.url;
   var rangeHeader = request.headers.get("Range");
@@ -247,6 +271,21 @@ self.addEventListener("fetch", function (event) {
       return;
     }
     event.respondWith(audioResponse(request).catch(function () {
+      return new Response(null, { status: 503 });
+    }));
+    return;
+  }
+
+  /* ex108: audio packs. JSON (packs-index/manifest-packs) network-first
+     into the packs cache so the level list + manifest work offline;
+     .opus from the packs cache with Range slicing. */
+  if (url.pathname.indexOf("/audio-packs/") === 0 ||
+      /^\/(packs-index|manifest-packs-(en|de))\.json$/.test(url.pathname)) {
+    if (/\.json$/.test(url.pathname)) {
+      event.respondWith(networkFirst(request, PACK_CACHE));
+      return;
+    }
+    event.respondWith(packResponse(request).catch(function () {
       return new Response(null, { status: 503 });
     }));
     return;
