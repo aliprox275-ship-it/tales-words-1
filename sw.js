@@ -1,4 +1,4 @@
-/* ex109: Service Worker v72 — Training reorder; pack Range forwarded on miss for resumable downloads; tw-packs-v1 preserved.
+/* ex110: Service Worker v73 — Training reorder; pack Range forwarded on miss for resumable downloads; tw-packs-v1 preserved.
    ex108: Service Worker v71 — per-level audio packs (tw-packs-v1 preserved
    on activate; /audio-packs/*.opus served from it with Range slicing,
    pack JSON network-first into it; a pack miss is never auto-cached).
@@ -38,7 +38,7 @@
      572 ميغا من الحزم القديمة) لأن النظام الجديد لا يستخدمه أبدًا —
      وتُفعّل نفسها (skipWaiting + clients.claim). */
 
-var VERSION = "v72";
+var VERSION = "v73";
 var SHELL_CACHE = "reading-shell-" + VERSION;
 /* Audio cache stays v19 on purpose: bumping it would delete ~250 MB of
    downloaded Obelisk audio and force a full re-download. */
@@ -231,8 +231,8 @@ function packResponse(request) {
       if (hit) return serveFromBuffer(hit, rangeHeader, url);
       return fetch(request).then(function (res) {
         if (!res || !res.ok) return res;
-        if (res.status === 206) return res; /* ex109 true Range resume */
-        if (!rangeHeader) return res; /* ex109 stream downloads: progress/cancel */
+        if (res.status === 206) return res; /* ex110 true Range resume */
+        if (!rangeHeader) return res; /* ex110 stream downloads: progress/cancel */
         return serveFromBuffer(res, rangeHeader, url);
       });
     });
