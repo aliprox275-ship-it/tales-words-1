@@ -1,4 +1,4 @@
-/* ex112: Service Worker v75 — Training reorder; pack Range forwarded on miss for resumable downloads; tw-packs-v1 preserved.
+/* ex113: Service Worker v76 — Training reorder; pack Range forwarded on miss for resumable downloads; tw-packs-v1 preserved.
    ex108: Service Worker v71 — per-level audio packs (tw-packs-v1 preserved
    on activate; /audio-packs/*.opus served from it with Range slicing,
    pack JSON network-first into it; a pack miss is never auto-cached).
@@ -38,7 +38,7 @@
      572 ميغا من الحزم القديمة) لأن النظام الجديد لا يستخدمه أبدًا —
      وتُفعّل نفسها (skipWaiting + clients.claim). */
 
-var VERSION = "v75";
+var VERSION = "v76";
 var SHELL_CACHE = "reading-shell-" + VERSION;
 /* Audio cache stays v19 on purpose: bumping it would delete ~250 MB of
    downloaded Obelisk audio and force a full re-download. */
